@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+@import "tailwindcss";
+@theme { --color-teal:#006D77; --color-mint:#83C5BE; --color-navy:#142D36; --color-paper:#F7FAFA; --font-sans:Inter,system-ui,sans-serif; }
+@layer base { body{@apply bg-paper text-navy antialiased} h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em} :focus-visible{outline:3px solid #83C5BE;outline-offset:2px} }
+@layer components {
+ .card{@apply rounded-2xl border border-navy/10 bg-white p-5 shadow-sm}
+ .btn{@apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-teal px-5 font-semibold text-white transition hover:bg-navy disabled:opacity-50}
+ .btn-ghost{@apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-teal/30 px-4 font-semibold text-teal hover:bg-mint/15}
+ .field{@apply block text-sm font-medium text-navy/70}
+ .input{@apply mt-1 block min-h-11 w-full rounded-xl border border-navy/15 bg-white px-3 text-base text-navy}
+ .badge{@apply inline-block rounded-full px-3 py-1 text-xs font-semibold}
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { safeErrorMessage } from '../../lib/supabase'
 import { actOnReservation, listReservations } from './api'
 import ReservationCard from './ReservationCard'
 import type { Action, Reservation } from './types'
@@ -11,7 +12,7 @@ export default function Reservations({ staff = false }) {
     return () => { clearInterval(t); removeEventListener('focus', load) }
   }, [load])
   async function act(id: string, a: Action, code?: string) {
-    try { const res = await actOnReservation(id, a, code); setMsg(res === 'ok' ? '' : res) } catch (e) { setMsg((e as Error).message) }
+    try { const res = await actOnReservation(id, a, code); setMsg(res === 'ok' ? '' : res) } catch (e) { setMsg(safeErrorMessage(e, 'Could not update this reservation.')) }
     load()
   }
   return <section className="space-y-4">

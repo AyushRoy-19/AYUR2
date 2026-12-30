@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { LocateFixed, MapPin, Package, Pill, Search as SearchIcon, TicketCheck } from 'lucide-react'
 import { ArrowFillButton } from '../../components/ui/arrow-fill-button'
 import { createReservation } from '../reservations/api'
@@ -10,6 +10,7 @@ import { findMedicines, medicineLabel, type CatalogMedicine } from './medicineCa
 import PharmacyCard from './PharmacyCard'
 import PharmacyDirectory from './PharmacyDirectory'
 import type { Listing, Medicine } from './types'
+import { safeErrorMessage } from '../../lib/supabase'
 import { useSession } from '../auth/session'
 
 const STEPS = [
@@ -35,7 +36,7 @@ export default function Search() {
   const [locationReset, resetLocation] = useState(0)
   const [searchVersion, refreshSearch] = useState(0)
   const param = (k: string, v: string) => { const nextUrl = new URLSearchParams(url); nextUrl.set(k, v); setUrl(nextUrl, { replace: true }) }
-  useEffect(() => { getMedicines().then(setMeds).catch(e => setMsg(e.message)) }, [])
+  useEffect(() => { getMedicines().then(setMeds).catch(e => setMsg(safeErrorMessage(e, 'Could not load medicines right now.'))) }, [])
 
   useEffect(() => {
     if (hash === '#medicine-search') medicineInput.current?.focus()
@@ -76,7 +77,7 @@ export default function Search() {
     }).catch((error: Error) => {
       if (active) {
         setRows([])
-        setMsg(error.message)
+        setMsg(safeErrorMessage(error, 'Could not search nearby stock right now.'))
       }
     })
     return () => { active = false }
@@ -89,7 +90,7 @@ export default function Search() {
     try { await createReservation(r.inventory_id, packs, (ids.current[key] ??= crypto.randomUUID()), r.price) }
     catch (e) {
       refreshSearch(version => version + 1)
-      setMsg((e as Error).message)
+      setMsg(safeErrorMessage(e, 'Could not create your reservation. Please try again.'))
       return
     }
     finally { setBusy(false) }
@@ -197,7 +198,9 @@ export default function Search() {
       </div>)}</div>
     </section>}
     <p className="location-credit">
-      Location data by <a href="https://www.geonames.org/" className="underline">GeoNames</a>
+      AYUR shows pharmacy stock availability only and does not provide medical advice.{' '}
+      <Link to="/privacy" className="underline">Privacy &amp; Medical Notice</Link>
+      {' · '}Location data by <a href="https://www.geonames.org/" className="underline">GeoNames</a>
       {' · '}Medicine catalog by <a href="/medicines/ATTRIBUTION.txt" className="underline">Shudhanshu Singh</a>
     </p>
   </div>

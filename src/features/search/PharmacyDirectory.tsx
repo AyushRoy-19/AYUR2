@@ -87,9 +87,11 @@ export default function PharmacyDirectory({ latitude, longitude, area, radius, o
             rel="noreferrer"
             aria-label={`Directions in Google Maps · ${pharmacy.name ?? 'Unnamed pharmacy'}`}
           >Directions in Google Maps</ArrowFillLink>
-          <a className="text-xs font-semibold text-teal underline underline-offset-4" href={`https://www.openstreetmap.org/${pharmacy.sourceId}`} target="_blank" rel="noreferrer">
-            OpenStreetMap source{pharmacy.name && <span className="sr-only"> · {pharmacy.name}</span>}
-          </a>
+          {/^(node|way|relation)\/\d+$/.test(pharmacy.sourceId) && (
+            <a className="text-xs font-semibold text-teal underline underline-offset-4" href={`https://www.openstreetmap.org/${pharmacy.sourceId}`} target="_blank" rel="noreferrer">
+              OpenStreetMap source{pharmacy.name && <span className="sr-only"> · {pharmacy.name}</span>}
+            </a>
+          )}
         </div>
       </article>)}</div>
     </>}

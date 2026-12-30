@@ -1,0 +1,8 @@
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)
+
+The accompanying india.json.gz directory snapshot is distributed under ODbL 1.0.
+Source: OpenStreetMap via Overpass API, extracted 2026-12-30.
+AYUR retained pharmacy points, source IDs and available names and addresses,
+and filtered explicit private or inactive entries and duplicate points.

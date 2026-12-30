@@ -12,7 +12,7 @@ Ayur is a web app that connects customers with nearby pharmacies.
 
 **Customers can**
 - Search for a medicine by area or current location
-- Compare distance, price and when stock was last checked
+- Find mapped pharmacies near a location and compare distance, price and stock freshness at participating AYUR pharmacies
 - Reserve packs and get a pickup code once the pharmacy accepts
 
 **Pharmacies can**
@@ -40,11 +40,40 @@ Cancelled, rejected and expired holds return the packs to stock.
 ## Tech stack
 React, TypeScript, Vite, Tailwind CSS and Supabase (Auth, Storage, PostgreSQL, PostGIS)
 
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `src/main.tsx`, `src/App.tsx` | React entry point, application layout and routes |
+| `src/features/search/` | Medicine catalog and nearby pharmacy search |
+| `src/features/reservations/` | Customer holds and pharmacy requests |
+| `src/features/pharmacy/` | Pharmacy registration, dashboard and inventory |
+| `src/features/auth/`, `src/features/admin/` | Sign-in, session state and pharmacy application review |
+| `src/components/`, `src/lib/` | Shared UI and Supabase client |
+| `supabase/migrations/`, `supabase/seed.sql` | Database setup and starter medicine records |
+| `public/places/india/` | Search index for 549,063 Indian cities, towns, villages and other populated places |
+| `public/medicines/india/` | Search index for 245,894 products in the India medicines catalog |
+| `public/pharmacies/` | Snapshot of 8,427 mapped pharmacy locations in India from OpenStreetMap |
+
+The location index uses [GeoNames](https://www.geonames.org/export/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The index includes coordinates and available district and state names. Pharmacy availability depends on the inventory in Supabase.
+
+To refresh the index, download `IN.zip`, `admin1CodesASCII.txt` and `admin2Codes.txt` from the [GeoNames dumps](https://download.geonames.org/export/dump/) into one folder, then run `python scripts/import-india-places.py PATH_TO_DOWNLOADS`.
+
+The medicine index uses Shudhanshu Singh’s [A-Z Medicine Dataset of India](https://www.kaggle.com/datasets/shudhanshusingh/az-medicine-dataset-of-india), version 1 from November 2022, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). To rebuild it, download the version 1 ZIP and run `python scripts/import-india-medicines.py PATH_TO_ZIP`. Catalog suggestions show the product name and any manufacturer or pack information from that snapshot. Only products linked to the AYUR database can return pharmacy stock or be reserved.
+
+Nearby pharmacy locations use [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) under ODbL 1.0. The browser filters the bundled snapshot by straight-line distance from the selected location. Directions open in Google Maps, and each listing links to its original OpenStreetMap entry. The directory is independent of AYUR stock and reservations.
+
+To refresh the directory, run the query in `public/pharmacies/india.overpassql` with Overpass, save the complete JSON response, then run `python scripts/import-india-pharmacies.py PATH_TO_JSON`.
+
 ## Run locally
+The repository includes public demo configuration in `.env.local`. Run `npm ci` and `npm run dev` to use it, or follow the steps below to use your own project.
+
+For an existing Supabase project set up with migrations 001 and 002, apply `003_reservable_pharmacies.sql` before deploying the updated frontend so search can identify pharmacies that accept reservations.
+
 1. Create a Supabase project.
-2. In the SQL Editor, run `001_init.sql` and `002_onboarding.sql` from `supabase/migrations`, then `supabase/seed.sql`.
-3. Copy `.env.example` to `.env.local` and add your Project URL and publishable key.
-4. Run `npm install`, then `npm run dev`.
+2. In the SQL Editor, run the scripts in `supabase/migrations` in numeric order, then run `supabase/seed.sql`.
+3. Copy `.env.example` to `.env.development.local` and add your Project URL and publishable key. Vite loads this Git-ignored override for local development.
+4. Run `npm ci`, then `npm run dev`.
 5. Sign up, then make your account an admin:
 
 ```sql
@@ -55,7 +84,8 @@ where id=(select id from auth.users where email='YOU@example.com');
 Applications are reviewed at `/admin`.
 
 ## Current limitations
-- Hackathon prototype with fictional demo data
+- OpenStreetMap coverage and addresses vary by location. Check stock and hours with the pharmacy before visiting.
+- Reservations require an approved pharmacy account that has published stock in AYUR.
 - No payments or delivery
 - Stock is only as accurate as the pharmacy's last update
 - Licence expiry isn't rechecked after approval

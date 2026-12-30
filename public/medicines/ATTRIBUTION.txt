@@ -1,0 +1,10 @@
+A-Z Medicine Dataset of India, version 1 (November 2022), by Shudhanshu Singh.
+Source: https://www.kaggle.com/datasets/shudhanshusingh/az-medicine-dataset-of-india
+License: Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The compiled data in india/ is distributed under CC BY-SA 4.0.
+AYUR excluded records marked discontinued in the source snapshot, removed
+duplicate product entries, and kept only the original product ID, product
+name, manufacturer and pack description. AYUR added a normalized product
+name for search and stored the resulting index in compressed files.

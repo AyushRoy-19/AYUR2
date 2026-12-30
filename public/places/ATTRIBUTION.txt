@@ -1,0 +1,5 @@
+Source: GeoNames geographical database (https://www.geonames.org/).
+License: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Source data: IN.zip, admin1CodesASCII.txt and admin2Codes.txt from https://download.geonames.org/export/dump/.
+AYUR filtered the source to populated places, joined administrative names,
+normalized searchable aliases, and organized the resulting data into compressed search files.

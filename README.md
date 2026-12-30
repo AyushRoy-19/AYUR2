@@ -21,3 +21,10 @@ update pharmacies set owner_id=(select id from auth.users where email='YOU@examp
 - Pharmacist (`feature/pharmacist`): `pages/pharmacist`, `InventoryTable`, map
 
 Agree on changes to `types.ts` and `services/api.ts` together. Branch from `develop`.
+
+## Pharmacy verification
+Run `supabase/migrations/002_onboarding.sql` after 001. Make yourself admin, then review applications at `/admin`:
+```sql
+update profiles set role='admin' where id=(select id from auth.users where email='YOU@example.com');
+```
+Verification is a manual check of the licence against state drug control records. Have the terms reviewed by a lawyer before real use.

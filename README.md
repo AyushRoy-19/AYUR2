@@ -83,6 +83,18 @@ where id=(select id from auth.users where email='YOU@example.com');
 
 Applications are reviewed at `/admin`.
 
+## Google sign-in
+
+Google sign-in uses the Google provider in Supabase Auth. Set it up once for the Supabase project used by your deployment.
+
+1. In Google Auth Platform, configure the consent screen and create an OAuth client of type **Web application**. Add the AYUR origins you use, such as `http://127.0.0.1:5173` and your production origin.
+2. In the Google client’s **Authorized redirect URIs**, add the **Callback URL** shown under the Google provider in the Supabase dashboard. For the bundled demo project, it is `https://volecyanamxvtchgvron.supabase.co/auth/v1/callback`.
+3. In Supabase **Authentication → Providers → Google**, enable the provider and enter the OAuth client ID and secret. Store the client secret in Supabase.
+4. In Supabase **Authentication → URL Configuration**, set the **Site URL** to your production origin and add each app callback you use to **Redirect URLs**. For local development use `http://127.0.0.1:5173/auth/callback` or `http://localhost:5173/auth/callback`. For production use your deployed origin plus `/auth/callback`.
+5. Open AYUR’s sign-in or sign-up page and select **Continue with Google**. If the Google OAuth app is in testing mode, use an account added to its test users.
+
+See [Supabase’s Google sign-in setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) and [redirect URL configuration](https://supabase.com/docs/guides/auth/redirect-urls).
+
 ## Current limitations
 - OpenStreetMap coverage and addresses vary by location. Check stock and hours with the pharmacy before visiting.
 - Reservations require an approved pharmacy account that has published stock in AYUR.

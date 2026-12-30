@@ -55,7 +55,7 @@ export default function PharmacyDirectory({ latitude, longitude, area, radius, o
   return <section aria-labelledby="directory-heading" aria-busy={!directory && !loadFailed}>
     <div className="section-heading">
       <div>
-        <h2 id="directory-heading">Nearby pharmacies</h2>
+        <h2 id="directory-heading" tabIndex={-1}>Nearby pharmacies</h2>
         {matches && <p>{matches.length} mapped {matches.length === 1 ? 'pharmacy' : 'pharmacies'} near {area} · Straight-line distance</p>}
       </div>
     </div>

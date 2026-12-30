@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Link, Navigate, NavLink, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import Admin from './features/admin/Admin'
 import Search from './features/search/Search'
-import Auth from './features/auth/Auth'
 import Reservations from './features/reservations/Reservations'
 import Dashboard from './features/pharmacy/Dashboard'
 import { SessionContext, useSession } from './features/auth/session'
-import { ArrowFillButton, ArrowFillLink } from './components/ui/arrow-fill-button'
+import { GOOGLE_CALLBACK_PATH } from './features/auth/googleOAuth'
+import DoomDock from './components/ui/doom-dock'
+
+const Auth = lazy(() => import('./features/auth/Auth'))
+const GoogleAuthCallback = lazy(() => import('./features/auth/Auth').then(module => ({ default: module.GoogleAuthCallback })))
 
 function Private({ children }: { children: JSX.Element }) {
   const s = useSession(), { pathname } = useLocation()
@@ -29,23 +32,22 @@ export default function App() {
         <Link to="/" className="brand" aria-label="Ayur home">
           <img src="/ayur-logo.webp" alt="" width={385} height={124} />
         </Link>
-        <div className="site-nav-links">
-          <NavLink to="/" end>Find medicine</NavLink>
-          <NavLink to="/reservations">My reservations</NavLink>
-          <NavLink to="/pharmacist">For pharmacies</NavLink>
-        </div>
-        {s
-          ? <ArrowFillButton variant="outline" size="compact" className="nav-action" onClick={out}>Sign out</ArrowFillButton>
-          : <ArrowFillLink size="compact" className="nav-action" to="/login">Sign in</ArrowFillLink>}
+        <DoomDock signedIn={Boolean(s)} onSignOut={out} />
       </nav>
     </header>
-    <main className="site-width site-main"><Routes>
-      <Route path="/" element={<Search />} />
-      <Route path="/login" element={<Auth />} />
-      <Route path="/reservations" element={<Private><Reservations /></Private>} />
-      <Route path="/pharmacist" element={<Private><Dashboard /></Private>} />
-      <Route path="/admin" element={<Private><Admin /></Private>} />
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes></main>
+    <main className="site-width site-main">
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        <Routes>
+          <Route path="/" element={<Search />} />
+          <Route path="/login" element={<Auth key="sign-in" mode="sign-in" />} />
+          <Route path="/signup" element={<Auth key="sign-up" mode="sign-up" />} />
+          <Route path={GOOGLE_CALLBACK_PATH} element={<GoogleAuthCallback />} />
+          <Route path="/reservations" element={<Private><Reservations /></Private>} />
+          <Route path="/pharmacist" element={<Private><Dashboard /></Private>} />
+          <Route path="/admin" element={<Private><Admin /></Private>} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Suspense>
+    </main>
   </BrowserRouter></SessionContext.Provider>
 }

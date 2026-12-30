@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { LocateFixed, MapPin, Package, Pill, Search as SearchIcon, TicketCheck } from 'lucide-react'
 import { ArrowFillButton } from '../../components/ui/arrow-fill-button'
 import { createReservation } from '../reservations/api'
@@ -20,6 +20,7 @@ const STEPS = [
 
 export default function Search() {
   const session = useSession(), go = useNavigate(), [url, setUrl] = useSearchParams()
+  const { hash, key } = useLocation()
   const area = readPlace(url), sort = url.get('sort') ?? 'distance'
   const requestedRadius = Number(url.get('radius'))
   const radius = requestedRadius >= 1 && requestedRadius <= 10000 ? Math.floor(requestedRadius) : 5000
@@ -35,6 +36,11 @@ export default function Search() {
   const [searchVersion, refreshSearch] = useState(0)
   const param = (k: string, v: string) => { const nextUrl = new URLSearchParams(url); nextUrl.set(k, v); setUrl(nextUrl, { replace: true }) }
   useEffect(() => { getMedicines().then(setMeds).catch(e => setMsg(e.message)) }, [])
+
+  useEffect(() => {
+    if (hash === '#medicine-search') medicineInput.current?.focus()
+    else if (hash === '#directory-heading') document.getElementById('directory-heading')?.focus()
+  }, [hash, key])
 
   const lookupMedicine = useCallback((input: string) => findMedicines(input, meds), [meds])
 
@@ -104,7 +110,7 @@ export default function Search() {
     </section>
 
     <div className="search-tools">
-      <form className="lookup-form" aria-label="Find nearby pharmacies" onSubmit={event => {
+      <form id="medicine-search" className="lookup-form" aria-label="Find nearby pharmacies" onSubmit={event => {
         event.preventDefault()
         if (areaEditing) {
           setMsg('Choose a location from the suggestions.')

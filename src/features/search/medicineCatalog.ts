@@ -13,14 +13,14 @@ export function medicineLabel(medicine: Medicine) {
   return [medicine.name, medicine.strength].filter(Boolean).join(' ')
 }
 
-export async function findMedicines(input: string, medicines: Medicine[]): Promise<Suggestion<MedicineChoice>[]> {
+export async function findMedicines(input: string, medicines: Medicine[], demo = false): Promise<Suggestion<MedicineChoice>[]> {
   const query = normalizeSearchText(input)
   if (!query) return []
   const terms = query.split(' ')
   const ayurMatches = medicines.map(medicine => ({
     id: medicine.id,
     label: medicineLabel(medicine),
-    detail: ['AYUR inventory search', medicine.pack_size].filter(Boolean).join(' · '),
+    detail: [demo ? 'Demo inventory' : 'AYUR inventory search', medicine.pack_size].filter(Boolean).join(' · '),
     value: medicine.id,
     normalized: normalizeSearchText(medicineLabel(medicine)),
   }))
@@ -29,7 +29,7 @@ export async function findMedicines(input: string, medicines: Medicine[]): Promi
     .slice(0, MAX_SUGGESTIONS)
 
   const limit = MAX_SUGGESTIONS - ayurMatches.length
-  if (!limit) return ayurMatches
+  if (demo || !limit) return ayurMatches
   const records = await getShard(query[0]).catch(error => {
     if (ayurMatches.length) return []
     throw error

@@ -11,7 +11,7 @@ export default function SearchCombobox<T>({ label, placeholder, icon, selectedLa
   inputRef: RefObject<HTMLInputElement>
   lookup: (query: string) => Suggestion<T>[] | Promise<Suggestion<T>[]>
   onSelect: (value: T) => void
-  onEdit: () => void
+  onEdit: (text: string) => void
   onCancel?: () => void
   noMatches: string
 }) {
@@ -53,7 +53,7 @@ export default function SearchCombobox<T>({ label, placeholder, icon, selectedLa
     setDraft(text)
     setOpen(true)
     setActiveIndex(-1)
-    onEdit()
+    onEdit(text)
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {

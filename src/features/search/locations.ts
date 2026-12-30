@@ -4,26 +4,21 @@ import { createSearchIndex, normalizeSearchText as normalize } from './searchInd
 export type Place = { name: string; state?: string; latitude: number; longitude: number }
 type PlaceRecord = [number, string, string, string, number, number, string[]]
 
-const DEFAULT_AREA = 'Baguiati'
 const LOCAL_PLACES = new Map<string, [number, number]>([
-  [DEFAULT_AREA, [22.613, 88.427]],
+  ['Baguiati', [22.613, 88.427]],
   ['Salt Lake', [22.586, 88.417]],
   ['New Town', [22.592, 88.465]],
   ['Dum Dum', [22.622, 88.415]],
 ])
 const getShard = createSearchIndex<PlaceRecord>('/places/india')
 
-export function readPlace(params: URLSearchParams): Place {
-  const name = params.get('area')?.trim()
-  const latitude = Number(params.get('lat'))
-  const longitude = Number(params.get('lng'))
-  if (name && latitude >= 6 && latitude <= 38 && longitude >= 68 && longitude <= 98) {
-    return { name, state: params.get('state') || undefined, latitude, longitude }
-  }
-
-  const localName = name && LOCAL_PLACES.has(name) ? name : DEFAULT_AREA
-  const [localLatitude, localLongitude] = LOCAL_PLACES.get(localName)!
-  return { name: localName, latitude: localLatitude, longitude: localLongitude }
+export function distanceMetres(latitude: number, longitude: number, otherLatitude: number, otherLongitude: number) {
+  const radians = Math.PI / 180
+  const deltaLatitude = (otherLatitude - latitude) * radians
+  const deltaLongitude = (otherLongitude - longitude) * radians
+  const haversine = Math.sin(deltaLatitude / 2) ** 2 +
+    Math.cos(latitude * radians) * Math.cos(otherLatitude * radians) * Math.sin(deltaLongitude / 2) ** 2
+  return 12_742_000 * Math.asin(Math.sqrt(Math.min(1, haversine)))
 }
 
 export async function findPlaces(input: string): Promise<Suggestion<Place>[]> {

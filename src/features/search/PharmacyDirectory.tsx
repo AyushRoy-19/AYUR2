@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { fetchCompressedJson } from './searchIndex'
+import { distanceMetres } from './locations'
 import { ArrowFillButton, ArrowFillLink } from '../../components/ui/arrow-fill-button'
 
 type PharmacyRecord = [sourceId: string, name: string | null, latitude: number, longitude: number, address: string]
@@ -17,21 +18,13 @@ function loadDirectory() {
   return cachedDirectory
 }
 
-function distanceMetres(latitude: number, longitude: number, otherLatitude: number, otherLongitude: number) {
-  const radians = Math.PI / 180
-  const deltaLatitude = (otherLatitude - latitude) * radians
-  const deltaLongitude = (otherLongitude - longitude) * radians
-  const haversine = Math.sin(deltaLatitude / 2) ** 2 +
-    Math.cos(latitude * radians) * Math.cos(otherLatitude * radians) * Math.sin(deltaLongitude / 2) ** 2
-  return 12_742_000 * Math.asin(Math.sqrt(Math.min(1, haversine)))
-}
-
-export default function PharmacyDirectory({ latitude, longitude, area, radius, onExpand }: {
+export default function PharmacyDirectory({ latitude, longitude, area, radius, onExpand, stockUnknown = false }: {
   latitude: number
   longitude: number
   area: string
   radius: number
   onExpand: () => void
+  stockUnknown?: boolean
 }) {
   const [directory, setDirectory] = useState<Directory>()
   const [loadFailed, setLoadFailed] = useState(false)
@@ -76,6 +69,7 @@ export default function PharmacyDirectory({ latitude, longitude, area, radius, o
         </div>
         <div>
           <h3 className="text-xl font-extrabold">{pharmacy.name ?? 'Unnamed pharmacy'}</h3>
+          {stockUnknown && <p className="mt-1 text-sm font-semibold text-navy/75">Stock unknown</p>}
           {pharmacy.address && <p className="mt-1 text-sm text-navy/75">{pharmacy.address}</p>}
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">

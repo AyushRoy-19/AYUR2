@@ -83,6 +83,20 @@ where id=(select id from auth.users where email='YOU@example.com');
 
 Applications are reviewed at `/admin`.
 
+### Hackathon demo
+
+Run `npm run dev` and open [the hackathon demo](http://localhost:5173/?demo=1). The Medicine and Area fields start blank. Choose Paracetamol 500 mg, Cetirizine, or Pantoprazole, then select any area from the suggestions or use your current location. Change the pack count to see the results update. Pharmacy names, prices, distances, and stock are simulated.
+
+The demo uses sample inventory in the browser. It requires no sign-in, creates no reservations, and leaves Supabase pharmacy and inventory data untouched. Select **Exit demo** to return to live search.
+
+### Publish searchable pharmacy stock
+
+1. Have a real pharmacy register through **For pharmacies**, then review and approve its application in `/admin`.
+2. Sign in as the pharmacy owner. In **Inventory**, select the exact medicine and pack, enter the number of packs on the shelf and the price per pack, and save. Update the shelf count when stock changes.
+3. Search as a customer for the same medicine, strength and pack near the pharmacy. AYUR subtracts held packs and shows a pharmacy when it has enough remaining for the requested quantity.
+
+The India medicines catalog provides suggestions. A catalog-only product needs an AYUR medicine record before a pharmacy can publish inventory for it. OpenStreetMap provides pharmacy locations. Only pharmacy-reported inventory is displayed as stock.
+
 ## Google sign-in
 
 Google sign-in uses the Google provider in Supabase Auth. Set it up once for the Supabase project used by your deployment.

@@ -120,4 +120,4 @@ See [Supabase’s Google sign-in setup](https://supabase.com/docs/guides/auth/so
 Search results map, pharmacy detail page, live updates and automated tests.
 
 ---
-Built by Ayush Roy and team for Hack-Mas.
+Built by Ankan Paul, Ayush Roy, and Junaid Khan

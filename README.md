@@ -1,4 +1,5 @@
 <img width="1870" height="980" alt="image" src="https://github.com/user-attachments/assets/452d3af1-3e29-4c39-bc70-5f33f34def8e" />
+
 # Ayur
 
 Find a medicine nearby and have it set aside before you travel.
